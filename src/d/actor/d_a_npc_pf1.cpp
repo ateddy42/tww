@@ -6,9 +6,44 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_pf1.h"
 
+class daNpc_Pf1_HIO_c : public mDoHIO_entry_c {
+public:
+    daNpc_Pf1_HIO_c();
+    virtual ~daNpc_Pf1_HIO_c() {
+    }
+    void genMessage(JORMContext* ctx) {
+        UNUSED(ctx);
+    }
+
+private:
+    /* 0x04 */ s8 field_0x04;
+    /* 0x05 */ u8 field_0x05[0x08 - 0x05];
+    /* 0x08 */ int field_0x08;
+    /* 0x0C */ s16 field_0x0C;
+    /* 0x0E */ s16 field_0x0E;
+    /* 0x10 */ s16 field_0x10;
+    /* 0x12 */ s16 field_0x12;
+    /* 0x14 */ s16 field_0x14;
+    /* 0x16 */ s16 field_0x16;
+    /* 0x18 */ s16 field_0x18;
+    /* 0x1A */ s16 field_0x1A;
+    /* 0x1C */ s16 field_0x1C;
+    /* 0x1E */ s16 field_0x1E;
+    /* 0x20 */ f32 field_0x20;
+    /* 0x24 */ f32 field_0x24;
+    /* 0x28 */ f32 field_0x28;
+    /* 0x2C */ f32 field_0x2C;
+    /* 0x30 */ f32 field_0x30;
+    /* 0x34 */ f32 field_0x34;
+}; // Size: 0x38
+
 /* 000000EC-00000150       .text __ct__15daNpc_Pf1_HIO_cFv */
 daNpc_Pf1_HIO_c::daNpc_Pf1_HIO_c() {
-    /* Nonmatching */
+    static u32 a_prm_tbl[] = { 0x200038E0, 0xEC78C720, 0x00001C70, 0x0000E390, 0x04000400, 0x428C0000, 0x00000008, 0x04000000,
+                               0x3F800000, 0x3F666666, 0x3E99999A, 0x3E4CCCCD, 0x41180000, 0x3F19999A, 0x44610000, 0x44834000 };
+    memcpy(&field_0x0C, a_prm_tbl, 0x40);
+    field_0x04 = -1;
+    field_0x08 = -1;
 }
 
 /* 00000198-000001E4       .text nodeCB_Head__FP7J3DNodei */
@@ -67,12 +102,12 @@ void daNpc_Pf1_c::btpResID(int) {
 }
 
 /* 00000838-00000958       .text setBtp__11daNpc_Pf1_cFScb */
-void daNpc_Pf1_c::setBtp(signed char, bool) {
+void daNpc_Pf1_c::setBtp(s8, bool) {
     /* Nonmatching */
 }
 
 /* 00000958-00000978       .text init_texPttrnAnm__11daNpc_Pf1_cFScb */
-void daNpc_Pf1_c::init_texPttrnAnm(signed char, bool) {
+void daNpc_Pf1_c::init_texPttrnAnm(s8, bool) {
     /* Nonmatching */
 }
 
@@ -107,7 +142,7 @@ void daNpc_Pf1_c::ctrlAnmTag() {
 }
 
 /* 00000B9C-00000BDC       .text chngAnmAtr__11daNpc_Pf1_cFUc */
-void daNpc_Pf1_c::chngAnmAtr(unsigned char) {
+void daNpc_Pf1_c::chngAnmAtr(u8) {
     /* Nonmatching */
 }
 
@@ -122,22 +157,22 @@ void daNpc_Pf1_c::setAnm_ATR() {
 }
 
 /* 00000CAC-00000D68       .text anmAtr__11daNpc_Pf1_cFUs */
-void daNpc_Pf1_c::anmAtr(unsigned short) {
+void daNpc_Pf1_c::anmAtr(u16) {
     /* Nonmatching */
 }
 
 /* 00000D68-00000E60       .text next_msgStatus__11daNpc_Pf1_cFPUl */
-void daNpc_Pf1_c::next_msgStatus(unsigned long*) {
+u16 daNpc_Pf1_c::next_msgStatus(u32*) {
     /* Nonmatching */
 }
 
 /* 00000E60-00000EC0       .text getMsg_PF1_0__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::getMsg_PF1_0() {
+u32 daNpc_Pf1_c::getMsg_PF1_0() {
     /* Nonmatching */
 }
 
 /* 00000EC0-00000EFC       .text getMsg__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::getMsg() {
+u32 daNpc_Pf1_c::getMsg() {
     /* Nonmatching */
 }
 
@@ -212,7 +247,7 @@ void daNpc_Pf1_c::set_action(int (daNpc_Pf1_c::*)(void*), void*) {
 }
 
 /* 000016C8-0000179C       .text setStt__11daNpc_Pf1_cFSc */
-void daNpc_Pf1_c::setStt(signed char) {
+void daNpc_Pf1_c::setStt(s8) {
     /* Nonmatching */
 }
 
@@ -237,7 +272,7 @@ void daNpc_Pf1_c::startEvent_check() {
 }
 
 /* 00001BEC-00001C94       .text set_pthPoint__11daNpc_Pf1_cFUc */
-void daNpc_Pf1_c::set_pthPoint(unsigned char) {
+void daNpc_Pf1_c::set_pthPoint(u8) {
     /* Nonmatching */
 }
 
@@ -327,12 +362,12 @@ cPhs_State daNpc_Pf1_c::_create() {
 }
 
 /* 00003524-00003798       .text bodyCreateHeap__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::bodyCreateHeap() {
+BOOL daNpc_Pf1_c::bodyCreateHeap() {
     /* Nonmatching */
 }
 
 /* 00003798-0000381C       .text CreateHeap__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::CreateHeap() {
+BOOL daNpc_Pf1_c::CreateHeap() {
     /* Nonmatching */
 }
 
