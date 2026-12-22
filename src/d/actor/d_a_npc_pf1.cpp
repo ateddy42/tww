@@ -35,7 +35,16 @@ private:
     /* 0x2C */ f32 field_0x2C;
     /* 0x30 */ f32 field_0x30;
     /* 0x34 */ f32 field_0x34;
-}; // Size: 0x38
+    /* 0x38 */ f32 field_0x38;
+    /* 0x3C */ f32 field_0x3C;
+    /* 0x40 */ f32 field_0x40;
+    /* 0x44 */ f32 field_0x44;
+    /* 0x48 */ f32 field_0x48;
+}; // Size: 0x4C
+
+static daNpc_Pf1_HIO_c l_HIO;
+static fopAc_ac_c* l_check_inf[20];
+static int l_check_wrk;
 
 /* 000000EC-00000150       .text __ct__15daNpc_Pf1_HIO_cFv */
 daNpc_Pf1_HIO_c::daNpc_Pf1_HIO_c() {
@@ -47,13 +56,29 @@ daNpc_Pf1_HIO_c::daNpc_Pf1_HIO_c() {
 }
 
 /* 00000198-000001E4       .text nodeCB_Head__FP7J3DNodei */
-static BOOL nodeCB_Head(J3DNode*, int) {
-    /* Nonmatching */
+static BOOL nodeCB_Head(J3DNode* i_node, int i_param) {
+    if (i_param == 0) {
+        daNpc_Pf1_c* actor = (daNpc_Pf1_c*)j3dSys.getModel()->getUserArea();
+        if (actor != NULL) {
+            actor->_nodeCB_Head(i_node, j3dSys.getModel());
+        }
+    }
+    return TRUE;
 }
 
 /* 000001E4-0000030C       .text _nodeCB_Head__11daNpc_Pf1_cFP7J3DNodeP8J3DModel */
-void daNpc_Pf1_c::_nodeCB_Head(J3DNode*, J3DModel*) {
-    /* Nonmatching */
+void daNpc_Pf1_c::_nodeCB_Head(J3DNode* i_node, J3DModel* i_pModel) {
+    static cXyz a_eye_pos_off(20.0f, -30.0f, 0.0f);
+
+    s32 jointIdx = ((J3DJoint*)(i_node))->getJntNo();
+    mDoMtx_stack_c::copy(i_pModel->getAnmMtx(jointIdx));
+
+    mDoMtx_stack_c::multVecZero(&field_0x750);
+    mDoMtx_stack_c::multVec(&a_eye_pos_off, &mEyePos);
+    mDoMtx_stack_c::YrotM(-m_jnt.getHead_y());
+    mDoMtx_stack_c::ZrotM(-m_jnt.getHead_x());
+    cMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
+    i_pModel->setAnmMtx(jointIdx, mDoMtx_stack_c::get());
 }
 
 /* 00000348-00000394       .text nodeCB_BackBone__FP7J3DNodei */
