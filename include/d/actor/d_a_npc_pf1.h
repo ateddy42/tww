@@ -21,8 +21,8 @@ public:
 
     void _nodeCB_Head(J3DNode*, J3DModel*);
     void _nodeCB_BackBone(J3DNode*, J3DModel*);
-    void init_PF1_0();
-    void createInit();
+    bool init_PF1_0();
+    bool createInit();
     void play_animation();
     void setMtx(bool);
     void bckResID(int);
@@ -72,7 +72,7 @@ public:
     void wait_2();
     void wait_3();
     void talk_1();
-    void wait_action1(void*);
+    BOOL wait_action1(void*);
     void demo();
     void shadowDraw();
     BOOL _draw();

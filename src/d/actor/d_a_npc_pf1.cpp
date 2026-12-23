@@ -5,6 +5,7 @@
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_pf1.h"
+#include "m_Do/m_Do_lib.h"
 
 class daNpc_Pf1_HIO_c : public mDoHIO_entry_c {
 public:
@@ -55,6 +56,8 @@ daNpc_Pf1_HIO_c::daNpc_Pf1_HIO_c() {
     field_0x08 = -1;
 }
 
+static const char* l_evn_tbl[1] = { "dummy" };
+
 /* 00000198-000001E4       .text nodeCB_Head__FP7J3DNodei */
 static BOOL nodeCB_Head(J3DNode* i_node, int i_param) {
     if (i_param == 0) {
@@ -82,28 +85,95 @@ void daNpc_Pf1_c::_nodeCB_Head(J3DNode* i_node, J3DModel* i_pModel) {
 }
 
 /* 00000348-00000394       .text nodeCB_BackBone__FP7J3DNodei */
-static BOOL nodeCB_BackBone(J3DNode*, int) {
-    /* Nonmatching */
+static BOOL nodeCB_BackBone(J3DNode* i_node, int i_param) {
+    if (i_param == 0) {
+        daNpc_Pf1_c* actor = (daNpc_Pf1_c*)j3dSys.getModel()->getUserArea();
+        if (actor != NULL) {
+            actor->_nodeCB_BackBone(i_node, j3dSys.getModel());
+        }
+    }
+    return TRUE;
 }
 
 /* 00000394-0000042C       .text _nodeCB_BackBone__11daNpc_Pf1_cFP7J3DNodeP8J3DModel */
-void daNpc_Pf1_c::_nodeCB_BackBone(J3DNode*, J3DModel*) {
-    /* Nonmatching */
+void daNpc_Pf1_c::_nodeCB_BackBone(J3DNode* i_node, J3DModel* i_pModel) {
+    s32 jointIdx = ((J3DJoint*)(i_node))->getJntNo();
+    mDoMtx_stack_c::copy(i_pModel->getAnmMtx(jointIdx));
+    mDoMtx_stack_c::XrotM(m_jnt.getBackbone_y());
+    mDoMtx_stack_c::ZrotM(m_jnt.getBackbone_x());
+    cMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
+    i_pModel->setAnmMtx(jointIdx, mDoMtx_stack_c::get());
 }
 
 /* 0000042C-0000044C       .text CheckCreateHeap__FP10fopAc_ac_c */
-static BOOL CheckCreateHeap(fopAc_ac_c*) {
-    /* Nonmatching */
+static BOOL CheckCreateHeap(fopAc_ac_c* i_this) {
+    return ((daNpc_Pf1_c*)i_this)->CreateHeap();
 }
 
 /* 0000044C-000004CC       .text init_PF1_0__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::init_PF1_0() {
-    /* Nonmatching */
+bool daNpc_Pf1_c::init_PF1_0() {
+    if (!dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
+        set_action(&daNpc_Pf1_c::wait_action1, NULL);
+        return true;
+    }
+    return false;
 }
 
 /* 000004CC-000006B8       .text createInit__11daNpc_Pf1_cFv */
-void daNpc_Pf1_c::createInit() {
-    /* Nonmatching */
+bool daNpc_Pf1_c::createInit() {
+    bool ret;
+    mEventIdx = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
+    mEventCut.setActorInfo2("Pf1", this);
+
+    int weight = 0xFF;
+    u8 pathIdx = (fopAcM_GetParam(this) >> 16) & 0xFF;
+    if (pathIdx != 0xFF) {
+        mPathRun.setInf(pathIdx, fopAcM_GetRoomNo(this), true);
+        if (mPathRun.isPath()) {
+            fopAcM_OffStatus(this, fopAcStts_NOCULLEXEC_e);
+            weight = 0xD9;
+            set_pthPoint(0);
+        } else {
+            return false;
+        }
+    }
+    if (!mPathRun.isPath()) {
+        return false;
+    }
+
+    attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e;
+    switch (mSpecificType) {
+        case 0:
+            break;
+    }
+    attention_info.distances[fopAc_Attn_TYPE_TALK_e] = 0xA9;
+    attention_info.distances[fopAc_Attn_TYPE_SPEAK_e] = 0xA9;
+    gravity = -4.5f;
+    mAnmNum = 8;
+
+    switch (mSpecificType) {
+        case 0:
+            ret = init_PF1_0();
+            break;
+        default:
+            ret = false;
+    }
+    if (!ret) {
+        return false;
+    }
+
+    field_0x71E = current.angle;
+    shape_angle = field_0x71E;
+    mStts.Init(weight, 0xFF, this);
+    mCyl.SetStts(&mStts);
+    mCyl.Set(dNpc_cyl_src);
+    mObjAcch.CrrPos(*dComIfG_Bgsp());
+    play_animation();
+    tevStr.mRoomNo = dComIfG_Bgsp()->GetRoomId(mObjAcch.m_gnd);
+    tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mObjAcch.m_gnd);
+    mpMorf->setMorf(0.0f);
+    setMtx(true);
+    return true;
 }
 
 /* 000006B8-00000760       .text play_animation__11daNpc_Pf1_cFv */
@@ -352,7 +422,7 @@ void daNpc_Pf1_c::talk_1() {
 }
 
 /* 00002980-00002A8C       .text wait_action1__11daNpc_Pf1_cFPv */
-void daNpc_Pf1_c::wait_action1(void*) {
+BOOL daNpc_Pf1_c::wait_action1(void*) {
     /* Nonmatching */
 }
 
