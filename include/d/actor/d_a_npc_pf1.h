@@ -25,10 +25,10 @@ public:
     bool createInit();
     void play_animation();
     void setMtx(bool);
-    void bckResID(int);
-    void btpResID(int);
-    void setBtp(s8, bool);
-    void init_texPttrnAnm(s8, bool);
+    int bckResID(int);
+    int btpResID(int);
+    bool setBtp(s8, bool);
+    bool init_texPttrnAnm(s8, bool);
     void play_btp_anm();
     void setAnm_anm(anm_prm_c*);
     void setAnm_NUM(int, int);
@@ -92,7 +92,7 @@ private:
     /* 0x6D8 */ mDoExt_btpAnm mBtpAnm;
     /* 0x6EC */ u8 mBtpAnmFrame;
     /* 0x6ED */ u8 field_0x6ED[0x6EE - 0x6ED];
-    /* 0x6EE */ u16 field_0x6EE;
+    /* 0x6EE */ s16 mBlinkTimer;
     /* 0x6F0 */ ActionFunc mCurrActionFunc;
     /* 0x6FC */ u8 field_0x6FC[0x704 - 0x6FC];
     /* 0x704 */ dNpc_PathRun_c mPathRun;
@@ -142,7 +142,7 @@ private:
     /* 0x7B2 */ s8 mActIdx;
     /* 0x7B3 */ u8 mAnmAtr;
     /* 0x7B4 */ u8 mAnmTag;
-    /* 0x7B5 */ s8 field_0x7B5;
+    /* 0x7B5 */ s8 mBtpNum;
     /* 0x7B6 */ s8 mAnmNum;
     /* 0x7B7 */ s8 mTalkOrder;
     /* 0x7B8 */ s8 mStatus;

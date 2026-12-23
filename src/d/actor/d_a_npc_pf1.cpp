@@ -6,6 +6,7 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_pf1.h"
 #include "m_Do/m_Do_lib.h"
+#include "res/Object/Pf.h"
 
 class daNpc_Pf1_HIO_c : public mDoHIO_entry_c {
 public:
@@ -178,37 +179,88 @@ bool daNpc_Pf1_c::createInit() {
 
 /* 000006B8-00000760       .text play_animation__11daNpc_Pf1_cFv */
 void daNpc_Pf1_c::play_animation() {
-    /* Nonmatching */
+    u32 mtrlSndId = 0;
+    play_btp_anm();
+    if (mObjAcch.ChkGroundHit()) {
+        mtrlSndId = dComIfG_Bgsp()->GetMtrlSndId(mObjAcch.m_gnd);
+    }
+
+    mbMorfAnimStopped = mpMorf->play(&eyePos, mtrlSndId, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
+    if (mpMorf->getFrame() < mFrame) {
+        mbMorfAnimStopped = 1;
+    }
+    mFrame = mpMorf->getFrame();
 }
 
 /* 00000760-00000810       .text setMtx__11daNpc_Pf1_cFb */
-void daNpc_Pf1_c::setMtx(bool) {
-    /* Nonmatching */
+void daNpc_Pf1_c::setMtx(bool i_param1) {
+    mpMorf->getModel()->setBaseScale(scale);
+    mDoMtx_stack_c::transS(current.pos);
+    mDoMtx_stack_c::ZXYrotM(field_0x71E);
+    mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
+    mpMorf->calc();
+    setAttention(i_param1);
 }
 
 /* 00000810-00000824       .text bckResID__11daNpc_Pf1_cFi */
-void daNpc_Pf1_c::bckResID(int) {
-    /* Nonmatching */
+int daNpc_Pf1_c::bckResID(int i_idx) {
+    static const int a_resID_tbl[] = { dRes_ID_PF_BCK_WAIT01_e,
+                                       dRes_ID_PF_BCK_WALK01_e,
+                                       dRes_ID_PF_BCK_WALK02_e,
+                                       dRes_ID_PF_BCK_CRY_e,
+                                       dRes_ID_PF_BCK_REGRET_e,
+                                       dRes_ID_PF_BCK_SPIT_e,
+                                       dRes_ID_PF_BCK_WISH_e,
+                                       dRes_ID_PF_BCK_TALK01_e
+                                     };
+    return a_resID_tbl[i_idx];
 }
 
 /* 00000824-00000838       .text btpResID__11daNpc_Pf1_cFi */
-void daNpc_Pf1_c::btpResID(int) {
-    /* Nonmatching */
+int daNpc_Pf1_c::btpResID(int i_idx) {
+    static const int a_resID_tbl[] = { dRes_ID_PF_BTP_MABA01_e, dRes_ID_PF_BTP_MABA01_e };
+    return a_resID_tbl[i_idx];
 }
 
 /* 00000838-00000958       .text setBtp__11daNpc_Pf1_cFScb */
-void daNpc_Pf1_c::setBtp(s8, bool) {
-    /* Nonmatching */
+bool daNpc_Pf1_c::setBtp(s8 i_idx, bool i_modify) {
+    J3DModel* model = mpMorf->getModel();
+    if (i_idx < 0) {
+        return false;
+    }
+    int resID = btpResID(i_idx);
+    J3DAnmTexPattern* a_btp = (J3DAnmTexPattern*)dComIfG_getObjectIDRes(mArcName, resID);
+    JUT_ASSERT(0x1CE, a_btp != NULL);
+    mBtpNum = i_idx;
+    if (mBtpNum == 1) {
+        mBtpAnmFrame = 2;
+    } else {
+        mBtpAnmFrame = 0;
+    }
+    mBlinkTimer = 0;
+
+    return mBtpAnm.init(model->getModelData(), a_btp, J3DFrameCtrl::EMode_RESET, 0, 1.0f, 0, -1, i_modify, 0) != 0;
 }
 
 /* 00000958-00000978       .text init_texPttrnAnm__11daNpc_Pf1_cFScb */
-void daNpc_Pf1_c::init_texPttrnAnm(s8, bool) {
-    /* Nonmatching */
+bool daNpc_Pf1_c::init_texPttrnAnm(s8 i_idx, bool i_modify) {
+    return setBtp(i_idx, i_modify);
 }
 
 /* 00000978-00000A1C       .text play_btp_anm__11daNpc_Pf1_cFv */
 void daNpc_Pf1_c::play_btp_anm() {
-    /* Nonmatching */
+    u16 frame = mBtpAnm.getBtpAnm()->getFrameMax() & 0xff;
+    if (mBtpNum != 1 && (mBtpNum != 0 || cLib_calcTimer(&mBlinkTimer) == 0)) {
+        mBtpAnmFrame++;
+        if ((u16)mBtpAnmFrame >= frame) {
+            if (mBtpNum != 0) {
+                mBtpAnmFrame = frame;
+            } else {
+                mBlinkTimer = cLib_getRndValue(0x3c, 0x5a);
+                mBtpAnmFrame = 0;
+            }
+        }
+    }
 }
 
 /* 00000A1C-00000AB8       .text setAnm_anm__11daNpc_Pf1_cFPQ211daNpc_Pf1_c9anm_prm_c */
