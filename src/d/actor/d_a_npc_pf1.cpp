@@ -264,18 +264,50 @@ void daNpc_Pf1_c::play_btp_anm() {
 }
 
 /* 00000A1C-00000AB8       .text setAnm_anm__11daNpc_Pf1_cFPQ211daNpc_Pf1_c9anm_prm_c */
-void daNpc_Pf1_c::setAnm_anm(daNpc_Pf1_c::anm_prm_c*) {
-    /* Nonmatching */
+void daNpc_Pf1_c::setAnm_anm(anm_prm_c* i_param1) {
+    s8 temp = i_param1->mAnmNum;
+    if (temp < 0 || mAnmNum == temp) {
+        return;
+    }
+    dNpc_setAnmIDRes(mpMorf, i_param1->mLoopMode, i_param1->mMorf, i_param1->mSpeed, bckResID(temp), -1, mArcName);
+    mAnmNum = i_param1->mAnmNum;
+    mbMorfAnimStopped = 0;
+    field_0x7A1 = 0;
+    mFrame = 0.0f;
 }
 
 /* 00000AB8-00000B28       .text setAnm_NUM__11daNpc_Pf1_cFii */
-void daNpc_Pf1_c::setAnm_NUM(int, int) {
-    /* Nonmatching */
+void daNpc_Pf1_c::setAnm_NUM(int i_param_1, int i_param_2) {
+    static anm_prm_c a_anm_prm_tbl[8] = {
+        {0, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+        {1, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+        {2, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+        {3, 1, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+        {4, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_NONE},
+        {5, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_NONE},
+        {6, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+        {7, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP},
+    };
+    if (i_param_2 != 0){
+        init_texPttrnAnm(a_anm_prm_tbl[i_param_1].mBtpNum, true);
+    }
+    setAnm_anm(&a_anm_prm_tbl[i_param_1]);
 }
 
 /* 00000B28-00000B94       .text setAnm__11daNpc_Pf1_cFv */
 void daNpc_Pf1_c::setAnm() {
-    /* Nonmatching */
+    static anm_prm_c a_anm_prm_tbl[8] = {
+        { -1, -1, 0, 0.0f, 0.0f, J3DFrameCtrl::EMode_NULL },
+        { 0, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP },
+        { -1, -1, 0, 0.0f, 0.0f, J3DFrameCtrl::EMode_NULL },
+        { 1, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP },
+        { 4, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_NONE },
+        { 0, 0, 0, 4.0f, 0.0f, J3DFrameCtrl::EMode_LOOP },
+        { 0, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP },
+        { 0, 0, 0, 8.0f, 1.0f, J3DFrameCtrl::EMode_LOOP },
+};
+    init_texPttrnAnm(a_anm_prm_tbl[mStatus].mBtpNum, true);
+    setAnm_anm(&a_anm_prm_tbl[mStatus]);
 }
 
 /* 00000B94-00000B98       .text chngAnmTag__11daNpc_Pf1_cFv */
